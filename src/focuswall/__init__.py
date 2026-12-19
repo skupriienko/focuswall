@@ -1,4 +1,5 @@
 """Zero-dependency De-Habit Focus Firewall & PKM Vault Synchronizer."""
+
 from __future__ import annotations
 
 from .dehabit import evaluate_context_switch_cooldown, generate_focus_policy, normalize_domains
@@ -20,4 +21,4 @@ __all__ = [
     "plan_vault_sync",
     "scan_vault_hashes",
 ]
-__version__ = "1.0.1"
+__version__ = "1.0.2"

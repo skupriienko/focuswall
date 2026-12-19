@@ -1,11 +1,14 @@
 """#236 De-Habit: distraction-domain hosts/DNS-zone policy generator & cooldown timer."""
+
 from __future__ import annotations
 
 import re
 from collections.abc import Sequence
 from typing import Any
 
-_DOMAIN_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
+_DOMAIN_RE = re.compile(
+    r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$"
+)
 
 
 def normalize_domains(domains: Sequence[str], *, include_www: bool = True) -> list[str]:
@@ -26,7 +29,7 @@ def normalize_domains(domains: Sequence[str], *, include_www: bool = True) -> li
 def generate_focus_policy(
     domains: Sequence[str],
     *,
-    sinkhole_ip: str = "0.0.0.0",
+    sinkhole_ip: str = "0.0.0.0",  # nosec B104
     zone_name: str = "dehabit.rpz.local",
     include_www: bool = True,
 ) -> dict[str, Any]:

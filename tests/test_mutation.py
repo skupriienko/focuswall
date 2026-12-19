@@ -1,4 +1,5 @@
 """Mutation-style sensitivity tests for De-Habit and Pkm_syncer."""
+
 from __future__ import annotations
 
 from focuswall import (
@@ -18,7 +19,11 @@ def test_mutation_editing_note_changes_hash_and_triggers_conflict() -> None:
 
 
 def test_mutation_advancing_clock_past_cooldown_allows_switch() -> None:
-    before = evaluate_context_switch_cooldown(last_switch_epoch_s=100, now_epoch_s=999, cooldown_seconds=900)
-    after = evaluate_context_switch_cooldown(last_switch_epoch_s=100, now_epoch_s=1000, cooldown_seconds=900)
+    before = evaluate_context_switch_cooldown(
+        last_switch_epoch_s=100, now_epoch_s=999, cooldown_seconds=900
+    )
+    after = evaluate_context_switch_cooldown(
+        last_switch_epoch_s=100, now_epoch_s=1000, cooldown_seconds=900
+    )
     assert before["allowed"] is False
     assert after["allowed"] is True

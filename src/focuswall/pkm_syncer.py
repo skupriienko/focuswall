@@ -1,4 +1,5 @@
 """#219 Pkm_syncer.py: deterministic bidirectional Markdown vault & frontmatter hash synchronizer."""
+
 from __future__ import annotations
 
 import hashlib
@@ -76,13 +77,19 @@ def plan_vault_sync(
                 actions.append({"path": rel, "action": "noop", "reason": "identical"})
             elif base_hash is not None:
                 if l_hash == base_hash and r_hash != base_hash:
-                    actions.append({"path": rel, "action": "copy_right_to_left", "reason": "right_updated"})
+                    actions.append(
+                        {"path": rel, "action": "copy_right_to_left", "reason": "right_updated"}
+                    )
                 elif r_hash == base_hash and l_hash != base_hash:
-                    actions.append({"path": rel, "action": "copy_left_to_right", "reason": "left_updated"})
+                    actions.append(
+                        {"path": rel, "action": "copy_left_to_right", "reason": "left_updated"}
+                    )
                 else:
                     actions.append({"path": rel, "action": "conflict", "reason": "both_modified"})
             else:
-                actions.append({"path": rel, "action": "conflict", "reason": "diverged_without_baseline"})
+                actions.append(
+                    {"path": rel, "action": "conflict", "reason": "diverged_without_baseline"}
+                )
 
     conflicts = [a["path"] for a in actions if a["action"] == "conflict"]
     return {

@@ -1,4 +1,5 @@
 """Zero-dependency CLI for focuswall."""
+
 from __future__ import annotations
 
 import argparse
@@ -25,7 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_pol = sub.add_parser("generate-policy", help="Generate hosts/RPZ distraction-domain blocklist.")
+    p_pol = sub.add_parser(
+        "generate-policy", help="Generate hosts/RPZ distraction-domain blocklist."
+    )
     p_pol.add_argument("input", help="JSON file or '-' for stdin.")
 
     p_cd = sub.add_parser("check-cooldown", help="Evaluate context-switch cooldown timer.")
@@ -58,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "generate-policy":
         res = generate_focus_policy(
             data.get("domains", ()),
-            sinkhole_ip=str(data.get("sinkhole_ip", "0.0.0.0")),
+            sinkhole_ip=str(data.get("sinkhole_ip", "0.0.0.0")),  # nosec B104
             zone_name=str(data.get("zone_name", "dehabit.rpz.local")),
             include_www=bool(data.get("include_www", True)),
         )

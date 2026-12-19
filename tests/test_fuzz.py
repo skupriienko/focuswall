@@ -1,4 +1,5 @@
 """Fuzz tests for invalid domains, negative cooldowns, and MCP 4 MiB guard."""
+
 from __future__ import annotations
 
 import io
