@@ -62,12 +62,12 @@ See [docs/spec.md](docs/spec.md) for the full specification.
 
 ## Competitive Comparison Matrix
 
-| Capability | `focuswall` | Browser Blockers | Cold Turkey / Freedom | Syncthing / Git |
-| :--- | :--- | :--- | :--- | :--- |
-| `/etc/hosts` & DNS RPZ gen | Deterministic | Extension-only | OS daemon | N/A |
-| Context-switch cooldown gate | Pure function | Timer-only | Schedule-only | N/A |
-| SHA-256 vault sync planner | Dry-run + apply | None | None | Full daemon |
-| Zero deps + MCP stdio | Yes | No | Closed-source | Separate |
+| Capability | `focuswall` | Pi-hole / AdGuard Home | SelfControl / Cold Turkey | Syncthing / `rclone` |
+| :--- | :---: | :---: | :---: | :---: |
+| `/etc/hosts` & DNS RPZ gen | Deterministic | Live DNS server | `/etc/hosts` edit | N/A |
+| Context-switch cooldown gate | Pure function | No | Timer lock | N/A |
+| SHA-256 vault sync planner | Dry-run + apply | No | No | Live daemon |
+| Zero deps + MCP stdio | Yes | Server stack | Desktop app | Go binary |
 
 See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 

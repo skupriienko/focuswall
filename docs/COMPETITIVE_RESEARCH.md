@@ -2,89 +2,131 @@
 
 ## Executive Summary
 
-Teams adopting automated verification and structured diagnostics face a recurring trade-off between heavyweight SaaS/cloud platforms, brittle ad-hoc scripts, and non-deterministic LLM prompts. `focuswall` fills the **local-first, zero-egress, deterministic CLI + Python API + Stdio MCP** niche so engineers can run repeatable checks inside CI/CD pipelines and AI agent workflows with zero vendor lock-in.
+Distraction blocking and local Markdown vault syncing are dominated by **network-wide DNS sinkhole daemons** (**Pi-hole**, **AdGuard Home**, **ISC BIND RPZ**), **privileged OS app-lockers** (**SelfControl**, **Cold Turkey**), and **continuous file-sync daemons** (**Syncthing**, **Git / Obsidian Git**, **rclone**). `focuswall` occupies the **zero-daemon, zero-dependency, pure-function CLI + Stdio MCP** layer: emitting deterministic `/etc/hosts` and DNS RPZ policies, evaluating context-switch cooldowns, and planning SHA-256 Markdown vault syncs without root daemons, browser extensions, or cloud accounts.
 
 ## Key Research Findings (Cited)
 
-1. **Zero-toolchain CLI distribution accelerates adoption.** Projects like `astral-sh/uv` and `astral-sh/ruff` prove that fast, self-contained local CLIs with drop-in ergonomics dramatically outperform multi-service developer tools ([astral-sh/uv](https://github.com/astral-sh/uv), [astral-sh/ruff](https://github.com/astral-sh/ruff)).
-2. **Rust core + Python interface sets the performance benchmark.** `PyO3/pyo3` and `pydantic/pydantic-core` demonstrate that pairing safe native acceleration with typed Python APIs preserves developer ergonomics while eliminating runtime bloat ([PyO3/pyo3](https://github.com/PyO3/pyo3), [pydantic/pydantic-core](https://github.com/pydantic/pydantic-core)).
-3. **Model Context Protocol (MCP) is the standard agent tool layer.** Official Python SDK patterns (`modelcontextprotocol/python-sdk` and FastMCP) establish Stdio JSON-RPC 2.0 as the lowest-friction integration surface for local AI coding agents ([modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk), [FastMCP](https://gofastmcp.com/)).
-4. **Deterministic gates outperform raw LLM scoring in CI.** Unlike stochastic prompt-based checks, stateful and deterministic graph/rule engines (`langchain-ai/langgraph` orchestration philosophy) provide repeatable audit trails and predictable exit codes ([langchain-ai/langgraph](https://github.com/langchain-ai/langgraph)).
-5. **Reader-first documentation lowers onboarding time.** Top-starred repositories follow `standard-readme` structure with concise value propositions, badges, and copy-pasteable quickstarts ([standard-readme](https://github.com/standard-readme/standard-readme), [badges/shields](https://github.com/badges/shields)).
+1. **Pi-hole & AdGuard Home are the leading open-source DNS sinkholes.** Both run persistent network services returning `0.0.0.0` (or equivalent) for blocked domains across LAN clients ([pi-hole/pi-hole](https://github.com/pi-hole/pi-hole), [AdguardTeam/AdGuardHome](https://github.com/AdguardTeam/AdGuardHome)).
+2. **DNS Response Policy Zones (RPZ) & RFC 9103 standardize DNS firewall policy transport.** ISC BIND RPZ rewrites malicious/distracting lookups inside recursive resolvers, while **RFC 9103** (*DNS Zone Transfer over TLS*, Aug 2021) secures AXFR/IXFR policy transfers over port 853 ([ietf.org RFC 9103](https://datatracker.ietf.org/doc/html/rfc9103), [isc.org](https://www.isc.org/)).
+3. **SelfControl & Cold Turkey enforce single-device focus blocks.** SelfControl (open-source, macOS) modifies `/etc/hosts`/packet filters for a timed duration; Cold Turkey (freemium, Windows/macOS) locks apps and websites via privileged client daemons ([SelfControlApp/selfcontrol](https://github.com/SelfControlApp/selfcontrol)).
+4. **Syncthing, Git (`Obsidian Git`), and `rclone` dominate open-source Markdown vault sync.** Syncthing provides decentralized P2P continuous sync; Git provides full version history and SHA-based integrity; `rclone` syncs encrypted backups to S3/WebDAV/cloud storage ([syncthing/syncthing](https://github.com/syncthing/syncthing), [rclone/rclone](https://github.com/rclone/rclone)).
+5. **Tools like `ioc2rpz` show the value of stateless RPZ policy generation.** Generating reproducible `/etc/hosts` and RPZ text offline separates *policy authoring* from *privileged resolver deployment* ([Homas/ioc2rpz](https://github.com/Homas/ioc2rpz)).
+6. **Zero-dependency Python + Stdio MCP makes focus hygiene scriptable for AI agents.** Exposing `generate_focus_policy`, `evaluate_context_switch_cooldown`, and `plan_vault_sync` over `focuswall-mcp` lets coding agents enforce cooldowns and plan note syncs safely.
 
 ## Competitor Profiles
 
-### 1. Generic Cloud LLM APIs & Prompt Wrappers
-- **Strengths:** Broad natural-language flexibility and zero domain modeling upfront.
-- **Limitations:** Non-deterministic outputs, ongoing per-token cost, rate limits, and outbound data egress that violates strict air-gapped or privacy policies.
+### 1. Pi-hole & AdGuard Home
+- **Architecture:** Persistent Linux/container DNS sinkhole servers with web dashboards and blocklist subscriptions.
+- **Strengths:** Network-wide blocking across phones, laptops, and IoT; encrypted DNS (DoH/DoT in AdGuard Home).
+- **Limitations:** Requires running an always-on DNS server; no context-switch cooldown gate or SHA-256 Markdown vault sync planner.
 
-### 2. Enterprise SaaS Analytics & Workflow Suites
-- **Strengths:** Managed dashboards, SSO/RBAC, team-wide historical reporting, and native Slack/Jira connectors.
-- **Limitations:** Subscription cost, cloud telemetry requirements, slow customization, and limited suitability as lightweight pre-commit or MCP gates.
+### 2. SelfControl & Cold Turkey
+- **Architecture:** Desktop focus-locking apps modifying `/etc/hosts` or OS network/app filters with timers.
+- **Strengths:** Strong friction against bypassing blocks during deep-work sessions.
+- **Limitations:** Privileged OS installation; Cold Turkey is closed-source/freemium; no RPZ zone generation or Markdown vault sync planning.
 
-### 3. Heavyweight Python ML / Data-Science Stacks
-- **Strengths:** Rich ecosystem for neural embeddings, statistical modeling, and distributed compute (`ray-project/ray`).
-- **Limitations:** Large dependency trees, slow cold-start in CI runners, and operational complexity disproportionate to focused deterministic checks.
+### 3. Syncthing & `rclone`
+- **Architecture:** Background P2P daemon (`Syncthing`) and cloud-storage CLI (`rclone`).
+- **Strengths:** Continuous real-time multi-device sync (`Syncthing`) or encrypted S3/WebDAV sync (`rclone`).
+- **Limitations:** Focused strictly on file transfer—no `/etc/hosts` / DNS RPZ policy generation or context-switch cooldown gating.
 
-### 4. Ad-Hoc Internal Scripts & Spreadsheets
-- **Strengths:** Fast to prototype for a single team or one-off analysis.
-- **Limitations:** Undocumented edge cases, no shared typed contract, fragile error handling, and no standard MCP/CLI interface for agentic reuse.
-
-### 5. Plugin Microkernels (`pytest-dev/pluggy` Pattern)
-- **Strengths:** Clean separation between core hooks and domain extensions ([pytest-dev/pluggy](https://github.com/pytest-dev/pluggy)).
-- **Limitations:** Provides extension plumbing rather than ready-to-run domain engines.
+### 4. Git / Obsidian Git
+- **Architecture:** Distributed version-control system and community auto-commit plugin.
+- **Strengths:** Complete commit history, branching, and private GitHub backups.
+- **Limitations:** Requires repo initialization and conflict resolution; not a pure policy/cooldown utility.
 
 ## Competitive Comparison Matrix
 
-| Dimension | `focuswall` | Cloud LLM Prompts | Enterprise SaaS | Ad-Hoc Scripts | Heavy ML Stack | Plugin Microkernel |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Determinism** | Exact (100%) | Low (stochastic) | High | Medium | Medium | N/A (framework) |
-| **Zero-Egress / Local-First** | Yes | No (API egress) | No (cloud) | Yes | Usually | Yes |
-| **Runtime Dependencies** | Minimal / Zero | SDK + Network | Hosted | Varies | Heavy | Minimal |
-| **CI/CD Exit-Code Gate** | Native | Fragile | Webhook/API | Manual | Slow | Via plugins |
-| **Stdio MCP Tooling** | Native | External wrapper | Rare | None | Custom | Custom |
-| **Cold-Start Speed** | Instant (`<10 ms`) | Network-bound | N/A | Fast | Slow | Fast |
-| **Maintenance Burden** | Low | Prompt drift | Vendor lock-in | High | High | Low |
-| **Air-Gapped Ready** | Yes | No | No | Yes | Partial | Yes |
+| Dimension | `focuswall` | Pi-hole / AdGuard Home | SelfControl / Cold Turkey | Syncthing / `rclone` | Git / Obsidian Git |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`/etc/hosts` & DNS RPZ Generator** | **Built-in** | Live DNS server | `/etc/hosts` edit | No | No |
+| **Context-Switch Cooldown Gate** | **Pure function** | No | Timer lock | No | No |
+| **SHA-256 Vault Sync Planner** | **Dry-run + apply** | No | No | **Live sync** | **Full VCS** |
+| **Live Network DNS Blocking** | No (emits text) | **Yes (LAN)** | **Yes (host)** | No | No |
+| **Continuous Multi-Device Sync** | No (local plan) | No | No | **Yes** | **Yes** |
+| **Requires Root / Daemon** | **No** | Yes (server) | Yes (OS app) | Daemon (`Syncthing`) | No |
+| **Stdio MCP Server** | **Built-in** | No | No | No | No |
+| **Runtime Dependencies** | `dependencies = []` | Server stack | Desktop app | Go binary | Git |
+| **License** | MIT | GPL/EUPL | GPL / Closed | MPL/MIT | GPL-2.0 |
 
-## When to Choose Competitors Instead
+## When Competitors Are Strictly Superior
 
-- Choose **Cloud LLM APIs** when you need open-ended prose generation, creative synthesis, or fuzzy classification over unconstrained natural language where determinism is not required.
-- Choose **Enterprise SaaS suites** when your primary need is cross-org dashboards, SSO/RBAC governance, or managed integrations with external ticketing/HR systems.
-- Choose **Heavy ML / distributed compute stacks** (e.g., [ray-project/ray](https://github.com/ray-project/ray)) when operating on multi-gigabyte corpora or training custom neural models.
-- Choose **Ad-hoc scripts** only for disposable one-off explorations that will never enter CI/CD or be called by an automated agent.
+- **Choose Pi-hole or AdGuard Home** for live network-wide DNS sinkholing, web dashboards, and DoH/DoT filtering across every device on your LAN.
+- **Choose SelfControl (macOS) or Cold Turkey** when you need an unbreakable, privileged OS timer blocking apps and sites directly on your machine.
+- **Choose Syncthing or `rclone`** for continuous, encrypted multi-device or cloud-bucket synchronization of large Markdown vaults.
+- **Choose Git / Obsidian Git** when you want full commit history, diffs, and branching for your notes.
 
 ## Verified Primary Sources
 
-1. `astral-sh/uv` — https://github.com/astral-sh/uv
-2. `astral-sh/ruff` — https://github.com/astral-sh/ruff
-3. `PyO3/pyo3` — https://github.com/PyO3/pyo3
-4. `pydantic/pydantic-core` — https://github.com/pydantic/pydantic-core
-5. `modelcontextprotocol/python-sdk` — https://github.com/modelcontextprotocol/python-sdk
-6. `FastMCP` — https://gofastmcp.com/
-7. `langchain-ai/langgraph` — https://github.com/langchain-ai/langgraph
-8. `ray-project/ray` — https://github.com/ray-project/ray
-9. `pytest-dev/pluggy` — https://github.com/pytest-dev/pluggy
-10. `standard-readme/standard-readme` — https://github.com/standard-readme/standard-readme
-11. `badges/shields` — https://github.com/badges/shields
+1. `pi-hole/pi-hole`: https://github.com/pi-hole/pi-hole
+2. `AdguardTeam/AdGuardHome`: https://github.com/AdguardTeam/AdGuardHome
+3. `SelfControlApp/selfcontrol`: https://github.com/SelfControlApp/selfcontrol
+4. `syncthing/syncthing`: https://github.com/syncthing/syncthing
+5. `rclone/rclone`: https://github.com/rclone/rclone
+6. `Homas/ioc2rpz` (RPZ generator): https://github.com/Homas/ioc2rpz
+7. IETF RFC 9103 — DNS Zone Transfer over TLS (XoT): https://datatracker.ietf.org/doc/html/rfc9103
+8. ISC BIND (RPZ documentation): https://www.isc.org/
+9. `modelcontextprotocol/python-sdk` (MCP transport reference): https://github.com/modelcontextprotocol/python-sdk
 
 ## Evaluation & Adoption Rubric
 
-| Criterion | Question to Ask Before Adopting `focuswall` | Expected Outcome |
+| Criterion | Question to Ask Before Adopting `focuswall` | Target Answer |
 | :--- | :--- | :--- |
-| **Determinism** | Does this check run in CI or automated agent loops? | Same input always produces identical output |
-| **Data Privacy** | Can payloads leave the local workstation or VPC? | No — zero egress required |
-| **Latency Budget** | Is sub-second feedback required on every PR/commit? | Yes — lightweight local execution |
-| **Agent Integration** | Do coding agents need structured JSON-RPC tool access? | Yes — native Stdio MCP server |
-| **Maintainability** | Does the team want minimal runtime dependencies? | Yes — zero/minimal dependency footprint |
+| **Zero-Daemon Policy Gen** | Do you want pure `/etc/hosts` & RPZ text without running a server? | Yes — `generate_focus_policy` |
+| **Pure Cooldown Gate** | Do you need deterministic context-switch cooldown math? | Yes — `evaluate_context_switch_cooldown` |
+| **Dry-Run Vault Sync** | Do you want SHA-256 sync plans before copying files? | Yes — `plan_vault_sync` |
+| **Live LAN DNS / App Lock** | Do you need always-on packet/DNS interception? | No — use Pi-hole / AdGuard / SelfControl |
 
-## Migration Path from Alternatives
+## Recommended Integration Workflow
+1. Generate deterministic `/etc/hosts` and RPZ policy text using `focuswall generate-policy`.
+2. Load generated RPZ zones into ISC BIND, Pi-hole, or AdGuard Home for live enforcement.
+3. Call `focuswall check-cooldown` in agent hooks or shell wrappers to curb impulse context-switching.
+4. Preview local vault updates with `focuswall sync-vaults` (dry-run) before applying or syncing via Syncthing/Git.
 
-1. **Baseline Run:** Invoke `focuswall` locally alongside your existing script or checklist and compare findings.
-2. **Warn-Only CI Gate:** Add `focuswall` as a non-blocking step in GitHub Actions to measure signal-to-noise ratio.
-3. **Enforcing Gate:** Flip to blocking exit codes once baseline rules and thresholds match team conventions.
-4. **MCP Integration:** Register `focuswall-mcp` in your local agent configuration so assistants validate inputs before opening PRs.
+## Summary of Differentiators
+1. **3-in-1 local focus toolkit:** `/etc/hosts` + DNS RPZ generator, cooldown gate, SHA-256 Markdown vault sync planner.
+2. **Zero root, zero daemon:** Emits clean auditable policy files and dry-run plans.
+3. **Pure deterministic math:** Cooldown gate and SHA-256 hashing are side-effect-free and repeatable.
+4. **Zero runtime dependencies:** `dependencies = []`, Python 3.10–3.13, MIT licensed.
+5. **Dual CLI + MCP:** `focuswall` and `focuswall-mcp` (`2026-07-28`).
+6. **Strict QA:** `mypy --strict`, `ruff`, `pytest -W error`, `hypothesis>=6.100.0`.
 
-## Methodology Note
+## Quick Selection Guide
+- **Pure `/etc/hosts`/RPZ gen + cooldown gate + SHA-256 vault planner (CLI/MCP)** -> `focuswall`
+- **Live LAN DNS sinkhole** -> Pi-hole / AdGuard Home
+- **Unbreakable desktop timer lock** -> SelfControl / Cold Turkey
+- **Continuous multi-device vault sync** -> Syncthing / `rclone` / Git
 
-Competitive comparisons reflect publicly documented capabilities and architectural patterns verified during Stage 1 portfolio research (`2024–2026`). Star counts, licenses, and repository links are subject to upstream evolution. Always re-verify upstream releases before making long-term procurement decisions.
+## Open Questions for Ongoing Evaluation
+1. Supporting additional DNS filter output formats (AdGuard Home / Unbound `local-zone`).
+2. Adding configurable conflict-resolution strategies in `plan_vault_sync` when both vaults diverge.
+3. Documenting RFC 9103 XoT deployment pairings with generated RPZ zone files.
+4. Keeping zero runtime dependencies across future Python releases.
+5. Adding optional frontmatter-aware diff summaries for Markdown vault sync plans.
+
+## Adoption Checklist
+- [ ] Run `focuswall generate-policy` on your distraction domain list and inspect output.
+- [ ] Test `focuswall check-cooldown` with representative epoch timestamps.
+- [ ] Run `focuswall sync-vaults` in dry-run mode before applying copies.
+- [ ] Register `focuswall-mcp` in local zero-egress agent configs.
+- [ ] Keep `pytest -W error`, `hypothesis`, `ruff`, and `mypy --strict` green.
+
+## Key Operational Takeaways
+- Separating deterministic policy generation (`focuswall`) from privileged DNS enforcement (Pi-hole, AdGuard Home, BIND RPZ) improves auditability and safety.
+- Pure cooldown gating and SHA-256 dry-run sync plans prevent impulse switches and accidental note overwrites.
+- Zero external runtime dependencies keep local adoption fast and reproducible.
+
+## Standards & Ecosystem Alignment
+- **DNS RPZ & RFC 9103:** Interoperates with ISC BIND and encrypted zone-transfer pipelines.
+- **SHA-256 Content Hashing:** Exact 64-hex-char digests matching standard integrity verification.
+- **MCP `2026-07-28`:** Native Stdio JSON-RPC 2.0 server.
+- **MIT Licensed:** Permissive open-source adoption.
+
+## Release & Maintenance Checklist
+- Verify `normalize_domains` rejects malformed or empty domain strings.
+- Confirm `evaluate_context_switch_cooldown` handles clock skew deterministically.
+- Always preview `plan_vault_sync` before running `apply_vault_sync`.
+- Preserve MIT license and `NOTICE` in downstream packages.
+- Maintain zero external Python runtime dependencies (`dependencies = []`).
+- Pair with Pi-hole / AdGuard Home / SelfControl for live enforcement.
+- Pair with Syncthing / `rclone` / Git for continuous multi-device sync.
