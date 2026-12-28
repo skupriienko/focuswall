@@ -2,7 +2,14 @@
 
 [![CI](https://github.com/skupriienko/focuswall/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/focuswall/actions/workflows/ci.yml) ![Version v1.0.1](https://img.shields.io/badge/version-v1.0.1-blue.svg) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2ea44f.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-6f42c1.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg) [![Try Live](https://img.shields.io/badge/Try%20Live-skupriienko.github.io%2F%23ai--lab-ff69b4.svg)](https://skupriienko.github.io/#ai-lab)
 
+`focuswall` is a zero-dependency deterministic CLI, Python SDK, and Stdio MCP tool designed for reproducible local verification with zero external telemetry.
+
+## The Problem
 Eliminate impulse context-switching and unguarded distraction leaks: deterministic `/etc/hosts` & DNS RPZ sinkhole policy generator, context-switch cooldown gate, and SHA-256 Markdown vault sync planner.
+
+```
+Domain List -> [RPZ / /etc/hosts Policy] | Switch Event -> [Cooldown Gate] | Notes -> [SHA-256 Sync]
+```
 
 ## Installation
 
@@ -52,6 +59,17 @@ See [docs/spec.md](docs/spec.md) for the full specification.
 
 - **CLI subcommands:** `generate-policy`, `check-cooldown`, `sync-vaults`
 - **MCP server:** `focuswall-mcp` (stdio JSON-RPC 2.0)
+
+## Competitive Comparison Matrix
+
+| Capability | `focuswall` | Browser Blockers | Cold Turkey / Freedom | Syncthing / Git |
+| :--- | :--- | :--- | :--- | :--- |
+| `/etc/hosts` & DNS RPZ gen | Deterministic | Extension-only | OS daemon | N/A |
+| Context-switch cooldown gate | Pure function | Timer-only | Schedule-only | N/A |
+| SHA-256 vault sync planner | Dry-run + apply | None | None | Full daemon |
+| Zero deps + MCP stdio | Yes | No | Closed-source | Separate |
+
+See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
 
 ## When NOT to Use
 
